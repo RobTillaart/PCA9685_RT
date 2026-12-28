@@ -177,9 +177,9 @@ uint8_t PCA9685::setFrequency(uint16_t freq, int offset)
   if (_freq < PCA9685_MIN_FREQ) _freq = PCA9685_MIN_FREQ;
   if (_freq > PCA9685_MAX_FREQ) _freq = PCA9685_MAX_FREQ;
   //  removed float operation for speed
-  //  faster and equal accurate
+  //  faster and equal accurate, adding half the divider rounds to nearest.
   //  uint8_t scaler = round(25e6 / (_freq * 4096)) - 1;
-  uint8_t scaler = 48828 / (_freq * 8) - 1;
+  uint8_t scaler = (48828 + _freq * 4) / (_freq * 8) - 1;
 
   uint8_t mode1 = getMode1();
   setMode1(mode1 | PCA9685_MODE1_SLEEP);
@@ -197,8 +197,7 @@ uint16_t PCA9685::getFrequency(bool cache)
   if (cache) return _freq;
   uint8_t scaler = readRegister(PCA9685_PRE_SCALER);
   scaler++;
-  _freq = 48828 / scaler;
-  _freq /= 8;
+  _freq = (48828 + scaler * 4) / (scaler * 8);
   return _freq;
 }
 
